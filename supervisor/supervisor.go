@@ -15,7 +15,6 @@ import (
 	"github.com/cloudflare/cloudflared/client"
 	"github.com/cloudflare/cloudflared/connection"
 	"github.com/cloudflare/cloudflared/edgediscovery"
-	"github.com/cloudflare/cloudflared/orchestration"
 	v3 "github.com/cloudflare/cloudflared/quic/v3"
 	"github.com/cloudflare/cloudflared/retry"
 	"github.com/cloudflare/cloudflared/signal"
@@ -37,7 +36,7 @@ var regionalizedProtocols = []connection.Protocol{connection.QUIC}
 // reconnects them if they disconnect.
 type Supervisor struct {
 	config                  *TunnelConfig
-	orchestrator            *orchestration.Orchestrator
+	orchestrator            connection.Orchestrator
 	edgeIPs                 *edgediscovery.Edge
 	edgeTunnelServer        TunnelServer
 	bootstrapClient         bootstrapFetcher
@@ -78,8 +77,7 @@ type tunnelError struct {
 	err   error
 }
 
-// NewSupervisor creates a supervisor for the configured tunnel and edge addresses.
-func NewSupervisor(config *TunnelConfig, orchestrator *orchestration.Orchestrator, gracefulShutdownC <-chan struct{}) (*Supervisor, error) {
+func NewSupervisor(config *TunnelConfig, orchestrator connection.Orchestrator, gracefulShutdownC <-chan struct{}) (*Supervisor, error) {
 	isStaticEdge := len(config.EdgeAddrs) > 0
 
 	var err error
